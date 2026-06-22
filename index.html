@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Document Upload System</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(120deg, #f0f4f8, #d9e2ec);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #ffffff;
+      width: 420px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    h2 {
+      text-align: center;
+      color: #102a43;
+    }
+
+    p {
+      text-align: center;
+      font-size: 14px;
+      color: #627d98;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #bcccdc;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background-color: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .status {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Upload Document</h2>
+  <p>Name & Email are mandatory</p>
+
+  <input type="text" id="name" placeholder="Full Name *" required>
+  <input type="email" id="email" placeholder="Email Address *" required>
+  <input type="file" id="fileInput" required>
+
+  <button onclick="uploadFile()">Upload</button>
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+async function uploadFile() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const fileInput = document.getElementById("fileInput");
+  const status = document.getElementById("status");
+
+  if (!name || !email) {
+    status.innerText = "Name and Email are required!";
+    status.style.color = "red";
+    return;
+  }
+
+  if (!fileInput.files.length) {
+    status.innerText = "Please select a file.";
+    status.style.color = "red";
+    return;
+  }
+
+  const file = fileInput.files[0];
+
+  const bucketName = "YOUR_BUCKET_NAME"; 
+
+  // 🔥 Encode name & email into filename
+  const safeName = name.replace(/\s+/g, "_");
+  const safeEmail = email.replace(/[@.]/g, "_");
+
+  const fileKey =
+    `uploads/${Date.now()}_${safeName}_${safeEmail}_${file.name}`;
+
+  const uploadUrl = `https://doc-upload-project.s3.amazonaws.com/${fileKey}`;
+
+  status.innerText = "Uploading...";
+  status.style.color = "blue";
+
+  try {
+    await fetch(uploadUrl, {
+      method: "PUT",
+      body: file
+    });
+
+    status.innerText = "File uploaded successfully. Email sent!";
+    status.style.color = "green";
+  } catch (err) {
+    status.innerText = "Upload failed.";
+    status.style.color = "red";
+  }
+}
+</script>
+
+</body>
+</html>
